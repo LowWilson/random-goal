@@ -19,6 +19,7 @@
         <option value="roulette2.html">Roulette 2</option>
         <option value="roulette3.html" selected>Roulette 3</option>
       </select>
+      <button id="addRouletteBtn" class="ghost small" type="button">＋ルーレットを追加</button>
     </nav>
     <section class="tabs"><button id="rouletteTab" class="tab active">Goal</button><button id="orderTab" class="tab">Order</button><button id="memoTab" class="tab">Memo</button></section>
     <section id="rouletteMode" class="panel active-panel">
@@ -31,6 +32,7 @@
     <section id="orderMode" class="panel"><p class="hint">3つ目のOrder。ほかのルーレットとは別管理。</p><div class="input-row"><input id="orderInput" placeholder="順番項目 例：A" maxlength="18" /><button id="addOrderBtn">追加</button></div><button id="shuffleBtn" class="primary">ランダムに順番を決める</button><div class="section-title"><span>項目</span></div><div id="orderItemsList" class="list"></div><div class="section-title"><span>結果</span><button id="clearOrderResultsBtn" class="ghost tiny">Clear</button></div><div id="orderList" class="list order-list"></div></section>
     <section id="memoMode" class="panel"><p class="hint">3つ目のメモ。自動保存。</p><textarea id="memoText" placeholder="MEMO"></textarea><p id="memoStatus" class="memo-status">Saved</p></section>
   </main>
+  <script>if (!new URLSearchParams(location.search).has("roulette")) history.replaceState(null, "", "?roulette=randomGoalState3");</script>
   <script src="app.js"></script>
 </body>
 </html>

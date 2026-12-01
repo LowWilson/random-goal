@@ -1,5 +1,24 @@
 const $ = (id) => document.getElementById(id);
-const storageKey = document.body.dataset.storageKey || "randomGoalState";
+const registryKey = "randomGoalRoulettes";
+const initialRoulettes = [
+  {key:"randomGoalState", name:"Roulette 1"},
+  {key:"randomGoalState2", name:"Roulette 2"},
+  {key:"randomGoalState3", name:"Roulette 3"}
+];
+let roulettes = initialRoulettes.map(item => ({...item}));
+try {
+  const saved = JSON.parse(localStorage.getItem(registryKey) || "[]");
+  if(Array.isArray(saved)) saved.forEach(item => {
+    if(item && typeof item.key === "string" && /^randomGoalCustom_[a-z0-9_]+$/.test(item.key) &&
+       typeof item.name === "string" && item.name.trim() && !roulettes.some(x => x.key === item.key)) {
+      roulettes.push({key:item.key, name:item.name});
+    }
+  });
+} catch {}
+const requestedKey = new URLSearchParams(window.location.search).get("roulette");
+const previousKey = localStorage.getItem("randomGoalActiveRoulette");
+let storageKey = [requestedKey, previousKey, document.body.dataset.storageKey]
+  .find(key => roulettes.some(item => item.key === key)) || initialRoulettes[0].key;
 
 const defaults = {
   goal: 3,
@@ -12,7 +31,7 @@ const defaults = {
 };
 
 let state;
-try { state = { ...defaults, ...(JSON.parse(localStorage.getItem(storageKey) || "{}")) }; }
+try { state = { ...JSON.parse(JSON.stringify(defaults)), ...(JSON.parse(localStorage.getItem(storageKey) || "{}")) }; }
 catch { state = JSON.parse(JSON.stringify(defaults)); }
 if (!state.orderItems) state.orderItems = state.items.map(x => ({ name: x.name }));
 if (!state.orderResults) state.orderResults = [];
@@ -145,6 +164,8 @@ async function autoSpin(){
   if(state.items.length<2) return alert("項目を2つ以上入れてね。ルーレットが虚無になる。");
 
   autoRunning = true;
+  $("rouletteSelect").disabled = true;
+  $("addRouletteBtn").disabled = true;
   stopRequested = false;
   $("spinBtn").disabled = false;
   $("spinBtn").textContent = "止める";
@@ -155,6 +176,8 @@ async function autoSpin(){
   }
 
   autoRunning = false;
+  $("rouletteSelect").disabled = false;
+  $("addRouletteBtn").disabled = false;
 
   if(!finished){
     $("spinBtn").textContent = "Start";
@@ -213,24 +236,77 @@ function resetAll(){
   if(autoRunning) return;
   resetRound();
 }
+function confirmDuplicate(items, name){
+  if(!items.some(item => item.name.trim() === name)) return true;
+  return window.confirm(`「${name}」はすでに追加されています。もう一つ追加しますか？`);
+}
+
 function addItem(){
   if(autoRunning || spinning) return;
   const input = $("itemInput");
   const name = input.value.trim();
   if(!name) return;
+  if(!confirmDuplicate(state.items, name)) return;
   state.items.push({name, count:0});
   input.value = "";
   resetRound();
 }
-function addOrderItem(){ const input=$("orderInput"); const name=input.value.trim(); if(!name) return; state.orderItems.push({name}); input.value=""; save(); renderOrderItems(); }
+function addOrderItem(){ const input=$("orderInput"); const name=input.value.trim(); if(!name) return; if(!confirmDuplicate(state.orderItems, name)) return; state.orderItems.push({name}); input.value=""; save(); renderOrderItems(); }
 function clearHistory(){ state.history=[]; save(); renderHistory(); }
 function clearOrderResults(){ state.orderResults=[]; save(); renderOrderResults(); }
 function escapeHtml(str){ return String(str).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
 
-$("rouletteSelect").addEventListener("change", e => {
-  const pages = ["index.html", "roulette2.html", "roulette3.html"];
-  if(pages.includes(e.target.value)) window.location.href = e.target.value;
-});
+function renderRouletteMenu(){
+  const select = $("rouletteSelect");
+  select.innerHTML = "";
+  roulettes.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.key;
+    option.textContent = item.name;
+    select.appendChild(option);
+  });
+  select.value = storageKey;
+  const current = roulettes.find(item => item.key === storageKey);
+  document.querySelector("h1").textContent = current.name;
+  document.title = `${current.name} · Random Goal`;
+}
+
+function switchRoulette(key){
+  if(autoRunning || spinning || !roulettes.some(item => item.key === key)) {
+    $("rouletteSelect").value = storageKey;
+    return;
+  }
+  save();
+  storageKey = key;
+  try { state = {...JSON.parse(JSON.stringify(defaults)), ...JSON.parse(localStorage.getItem(key) || "{}")}; }
+  catch { state = JSON.parse(JSON.stringify(defaults)); }
+  finished = state.items.some(item => item.count >= state.goal);
+  stopRequested = false;
+  $("itemInput").value = "";
+  $("orderInput").value = "";
+  $("resultText").textContent = finished ? state.items.find(item => item.count >= state.goal).name : "Ready";
+  localStorage.setItem("randomGoalActiveRoulette", key);
+  const url = new URL(window.location.href);
+  url.searchParams.set("roulette", key);
+  window.history.replaceState(null, "", url);
+  renderRouletteMenu();
+  switchTab("roulette");
+  render();
+}
+
+$("rouletteSelect").addEventListener("change", e => switchRoulette(e.target.value));
+$("addRouletteBtn").onclick = () => {
+  if(autoRunning || spinning) return;
+  const name = window.prompt("新しいルーレットの名前", `Roulette ${roulettes.length + 1}`);
+  if(name === null || !name.trim()) return;
+  const key = `randomGoalCustom_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
+  // Save the new state before exposing it in the menu.
+  localStorage.setItem(key, JSON.stringify({...defaults, items:[], orderItems:[]}));
+  roulettes.push({key, name:name.trim()});
+  localStorage.setItem(registryKey, JSON.stringify(roulettes));
+  switchRoulette(key);
+};
+renderRouletteMenu();
 $("spinBtn").onclick=autoSpin; $("shuffleBtn").onclick=shuffleOrder; $("resetAllBtn").onclick=resetAll;
 $("addItemBtn").onclick=addItem; $("addOrderBtn").onclick=addOrderItem; $("clearHistoryBtn").onclick=clearHistory; $("clearOrderResultsBtn").onclick=clearOrderResults;
 $("itemInput").addEventListener("keydown",e=>{if(e.key==="Enter")addItem();});
