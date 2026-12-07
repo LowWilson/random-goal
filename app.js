@@ -309,7 +309,7 @@ function switchRoulette(key){
 $("deleteRouletteBtn").onclick = () => {
   if(autoRunning || spinning || roulettes.length <= 1) return;
   const current = roulettes.find(item => item.key === storageKey);
-  if(!window.confirm(`「${current.name}」を削除しますか？\nこのルーレットの項目・ポイント・履歴・Order・メモがすべて消えます。`)) return;
+  if(!window.confirm(`「${current.name}」を削除しますか？\nこのページの項目・ポイント・履歴・Order・メモがすべて消えます。`)) return;
   const next = roulettes.find(item => item.key !== current.key);
   // Switch first: switching saves the outgoing state, so remove it afterwards.
   switchRoulette(next.key);
@@ -323,7 +323,7 @@ $("deleteRouletteBtn").onclick = () => {
 $("rouletteSelect").addEventListener("change", e => switchRoulette(e.target.value));
 $("addRouletteBtn").onclick = () => {
   if(autoRunning || spinning) return;
-  const name = window.prompt("新しいルーレットの名前", `Roulette ${roulettes.length + 1}`);
+  const name = window.prompt("新しいページの名前", `Roulette ${roulettes.length + 1}`);
   if(name === null || !name.trim()) return;
   const key = `randomGoalCustom_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
   // Save the new state before exposing it in the menu.
@@ -333,7 +333,7 @@ $("addRouletteBtn").onclick = () => {
   switchRoulette(key);
 };
 renderRouletteMenu();
-$("spinBtn").onclick=autoSpin; $("shuffleBtn").onclick=shuffleOrder; $("resetAllBtn").onclick=resetAll;
+$("spinBtn").onclick=autoSpin; $("shuffleBtn").onclick=shuffleOrder;
 $("addItemBtn").onclick=addItem; $("addOrderBtn").onclick=addOrderItem; $("clearHistoryBtn").onclick=clearHistory; $("clearOrderResultsBtn").onclick=clearOrderResults;
 $("itemInput").addEventListener("keydown",e=>{if(e.key==="Enter")addItem();});
 $("orderInput").addEventListener("keydown",e=>{if(e.key==="Enter")addOrderItem();});

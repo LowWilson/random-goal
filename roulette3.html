@@ -19,7 +19,7 @@
         <p class="eyebrow">Random picker</p>
         <h1>Random Goal</h1>
       </div>
-      <button id="resetAllBtn" class="ghost small">ポイントリセット</button>
+      <button id="deleteRouletteBtn" class="ghost small icon-button page-delete" type="button" aria-label="選択中のページを削除" title="選択中のページを削除"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
     </header>
 
     <nav class="page-switch" aria-label="ルーレット切り替え">
@@ -29,7 +29,7 @@
         <option value="roulette2.html">Roulette 2</option>
         <option value="roulette3.html">Roulette 3</option>
       </select>
-      <button class="ghost small" data-dialog="manageDialog" aria-label="ルーレットの管理">管理</button>
+      <button id="addRouletteBtn" class="ghost small icon-button" type="button" aria-label="ページを追加" title="ページを追加">＋</button>
     </nav>
 
     <section class="tabs">
@@ -86,12 +86,6 @@
       <p id="memoStatus" class="memo-status">Saved</p>
     </section>
   </main>
-  <dialog id="manageDialog" class="sheet" aria-labelledby="manageDialogTitle">
-    <div class="sheet-header"><h2 id="manageDialogTitle">ルーレットの管理</h2><button class="ghost small" data-close-dialog>閉じる</button></div>
-    <div class="sheet-body">      <button id="addRouletteBtn" class="ghost small" type="button">＋ルーレットを追加</button>
-      <button id="deleteRouletteBtn" class="delete" type="button">選択中のルーレットを削除</button>
-</div>
-  </dialog>
   <dialog id="itemsDialog" class="sheet" aria-labelledby="itemsDialogTitle">
     <div class="sheet-header"><h2 id="itemsDialogTitle">項目・ポイント</h2><button class="ghost small" data-close-dialog>閉じる</button></div>
     <div class="sheet-body">      <div id="itemsList" class="list"></div>
