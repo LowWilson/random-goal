@@ -78,13 +78,14 @@ function renderWheel(){
     const angle=(360/n)*(i+.5);
     const label=document.createElement("div");
     label.className="wheel-label"; label.textContent=item.name;
-    const radius = n > 8 ? 100 : 92;
+    const radius = wheel.clientWidth * (n > 8 ? 0.37 : 0.34);
     label.style.transform=`rotate(${angle}deg) translate(0, -${radius}px) rotate(${-angle}deg) translate(-50%, -50%)`;
     wheel.appendChild(label);
   });
 }
 
 function renderItems(){
+  $("itemCount").textContent = `(${state.items.length})`;
   const list=$("itemsList"); list.innerHTML="";
   state.items.forEach((item,i)=>{
     const row=document.createElement("div");
@@ -286,6 +287,7 @@ function switchRoulette(key){
     $("rouletteSelect").value = storageKey;
     return;
   }
+  document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
   save();
   storageKey = key;
   try { state = {...JSON.parse(JSON.stringify(defaults)), ...JSON.parse(localStorage.getItem(key) || "{}")}; }
@@ -342,5 +344,15 @@ $("rouletteTab").onclick=()=>switchTab("roulette"); $("orderTab").onclick=()=>sw
 function switchTab(mode){
   $("rouletteTab").classList.toggle("active",mode==="roulette"); $("orderTab").classList.toggle("active",mode==="order"); $("memoTab").classList.toggle("active",mode==="memo");
   $("rouletteMode").classList.toggle("active-panel",mode==="roulette"); $("orderMode").classList.toggle("active-panel",mode==="order"); $("memoMode").classList.toggle("active-panel",mode==="memo");
+  if(mode === "roulette") renderWheel();
 }
 render();
+
+// Keep lists accessible without extending the main screen.
+document.querySelectorAll("[data-dialog]").forEach(button => {
+  button.addEventListener("click", () => $(button.dataset.dialog).showModal());
+});
+document.querySelectorAll("[data-close-dialog]").forEach(button => {
+  button.addEventListener("click", () => button.closest("dialog").close());
+});
+window.addEventListener("resize", renderWheel);

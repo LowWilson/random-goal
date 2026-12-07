@@ -22,3 +22,20 @@ h1{font-size:clamp(28px,9vw,34px);line-height:1.08;overflow-wrap:anywhere}
 
 /* Prevent double-tap zoom while preserving scrolling and pinch zoom. */
 html{touch-action:manipulation}
+
+/* A compact main screen, with secondary content in modal sheets. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.app{height:100svh;height:100dvh;min-height:0;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
+.hero{flex-shrink:0;min-height:40px}.hero>div{min-width:0}.eyebrow{font-size:10px;letter-spacing:.08em}h1{font-size:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hero .small{font-size:11px;height:36px;padding:0 10px;flex-shrink:0}
+.page-switch{flex-shrink:0;grid-template-columns:minmax(0,1fr) auto;margin:0;padding:0;border:0;background:none;gap:8px}.page-switch select{height:44px}.page-switch .small{height:44px}
+.tabs{flex-shrink:0;margin:0;gap:6px}.tab{min-height:40px;padding:8px;border-radius:12px}
+.panel{min-height:0;flex:1}.active-panel{display:flex;flex-direction:column;gap:8px}
+.goal-card{flex-shrink:0;grid-template-columns:44px minmax(0,1fr) 44px;padding:4px 10px;border-radius:18px}.round{height:44px;border-radius:12px}.goal-card>div{display:flex;justify-content:center;align-items:center;gap:10px}.label{font-size:12px}#goalValue{font-size:26px}
+.input-row{flex-shrink:0;margin:0;gap:8px;grid-template-columns:minmax(0,1fr) 64px}input{height:44px;padding:10px 12px;font-size:16px;border-radius:12px}.input-row button{border-radius:12px}
+.wheel-wrap{flex:1;min-height:0;height:auto;margin:0;container-type:size}.wheel{width:min(270px,calc(100cqh - 16px),calc(100cqw - 8px));height:auto;aspect-ratio:1;border-width:6px}.pointer{top:calc(50% - min(135px,50cqh - 8px,50cqw - 4px) - 12px);font-size:23px}.wheel-center{width:26%;height:auto;aspect-ratio:1;font-size:22px}.wheel-label{width:30%;font-size:clamp(10px,3vw,14px)}
+.primary{flex-shrink:0;min-height:46px;padding:10px;font-size:18px;border-radius:14px}.result{flex-shrink:0;font-size:20px;line-height:26px;min-height:26px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0}.quick-actions button{height:44px;font-size:13px;border:1px solid rgba(255,255,255,.1);border-radius:12px}#itemCount{color:var(--muted)}
+.sheet{width:min(430px,calc(100% - 24px));max-height:80svh;padding:16px;border:1px solid rgba(155,92,255,.4);border-radius:22px;background:#15101f;color:var(--text);box-shadow:0 24px 80px #0009}.sheet::backdrop{background:#0009;backdrop-filter:blur(5px)}.sheet[open]{display:flex;flex-direction:column;gap:12px}.sheet-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}.sheet-header h2{margin:0;font-size:17px}.sheet-body{overflow:auto;overscroll-behavior:contain;min-height:0}.sheet-body .list{margin-top:0}.sheet-body .section-title{margin:0 0 10px}.sheet-body:has(#addRouletteBtn){display:grid;gap:12px}.sheet-body #deleteRouletteBtn{min-height:44px}.sheet .history-list{flex-wrap:wrap;overflow:visible}
+#orderMode{overflow:auto;overscroll-behavior:contain;padding-bottom:4px}#orderMode .section-title{margin:6px 0 0}#orderMode .list{margin:0}#orderMode .hint{font-size:12px}
+#memoMode textarea{flex:1;min-height:0;margin:0;resize:none;font-size:16px}#memoMode .memo-status{margin:0}button:disabled{opacity:.45}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+@media(max-height:500px){.app{height:auto;min-height:100dvh}.wheel-wrap{flex:none;height:140px}.hero .eyebrow{display:none}}
