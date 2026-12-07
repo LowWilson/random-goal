@@ -181,7 +181,7 @@ async function autoSpin(){
 
   while(!finished && !stopRequested){
     await spinOnce();
-    if(!finished && !stopRequested) await sleep(180);
+    if(!finished && !stopRequested) await sleep(40);
   }
 
   autoRunning = false;
@@ -230,7 +230,7 @@ function spinOnce(){
       renderItems(); 
       renderHistory(); 
       resolve();
-    },1080);
+    },270);
   });
 }
 
