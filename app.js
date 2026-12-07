@@ -15,10 +15,17 @@ try {
     }
   });
 } catch {}
+let deletedRoulettes = [];
+try {
+  const deleted = JSON.parse(localStorage.getItem("randomGoalDeletedRoulettes") || "[]");
+  if(Array.isArray(deleted)) deletedRoulettes = deleted.filter(key => typeof key === "string");
+} catch {}
+roulettes = roulettes.filter(item => !deletedRoulettes.includes(item.key));
+if(!roulettes.length) roulettes = [{...initialRoulettes[0]}];
 const requestedKey = new URLSearchParams(window.location.search).get("roulette");
 const previousKey = localStorage.getItem("randomGoalActiveRoulette");
 let storageKey = [requestedKey, previousKey, document.body.dataset.storageKey]
-  .find(key => roulettes.some(item => item.key === key)) || initialRoulettes[0].key;
+  .find(key => roulettes.some(item => item.key === key)) || roulettes[0].key;
 
 const defaults = {
   goal: 3,
@@ -166,6 +173,7 @@ async function autoSpin(){
   autoRunning = true;
   $("rouletteSelect").disabled = true;
   $("addRouletteBtn").disabled = true;
+  $("deleteRouletteBtn").disabled = true;
   stopRequested = false;
   $("spinBtn").disabled = false;
   $("spinBtn").textContent = "止める";
@@ -178,6 +186,7 @@ async function autoSpin(){
   autoRunning = false;
   $("rouletteSelect").disabled = false;
   $("addRouletteBtn").disabled = false;
+  $("deleteRouletteBtn").disabled = roulettes.length <= 1;
 
   if(!finished){
     $("spinBtn").textContent = "Start";
@@ -266,6 +275,7 @@ function renderRouletteMenu(){
     select.appendChild(option);
   });
   select.value = storageKey;
+  $("deleteRouletteBtn").disabled = autoRunning || spinning || roulettes.length <= 1;
   const current = roulettes.find(item => item.key === storageKey);
   document.querySelector("h1").textContent = current.name;
   document.title = `${current.name} · Random Goal`;
@@ -294,6 +304,20 @@ function switchRoulette(key){
   render();
 }
 
+$("deleteRouletteBtn").onclick = () => {
+  if(autoRunning || spinning || roulettes.length <= 1) return;
+  const current = roulettes.find(item => item.key === storageKey);
+  if(!window.confirm(`「${current.name}」を削除しますか？\nこのルーレットの項目・ポイント・履歴・Order・メモがすべて消えます。`)) return;
+  const next = roulettes.find(item => item.key !== current.key);
+  // Switch first: switching saves the outgoing state, so remove it afterwards.
+  switchRoulette(next.key);
+  roulettes = roulettes.filter(item => item.key !== current.key);
+  deletedRoulettes.push(current.key);
+  localStorage.setItem("randomGoalDeletedRoulettes", JSON.stringify(deletedRoulettes));
+  localStorage.setItem(registryKey, JSON.stringify(roulettes));
+  localStorage.removeItem(current.key);
+  renderRouletteMenu();
+};
 $("rouletteSelect").addEventListener("change", e => switchRoulette(e.target.value));
 $("addRouletteBtn").onclick = () => {
   if(autoRunning || spinning) return;
