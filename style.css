@@ -38,4 +38,11 @@ html{touch-action:manipulation}
 .sheet{width:min(430px,calc(100% - 24px));max-height:80svh;padding:16px;border:1px solid rgba(155,92,255,.4);border-radius:22px;background:#15101f;color:var(--text);box-shadow:0 24px 80px #0009}.sheet::backdrop{background:#0009;backdrop-filter:blur(5px)}.sheet[open]{display:flex;flex-direction:column;gap:12px}.sheet-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}.sheet-header h2{margin:0;font-size:17px}.sheet-body{overflow:auto;overscroll-behavior:contain;min-height:0}.sheet-body .list{margin-top:0}.sheet-body .section-title{margin:0 0 10px}.sheet-body:has(#addRouletteBtn){display:grid;gap:12px}.sheet-body #deleteRouletteBtn{min-height:44px}.sheet .history-list{flex-wrap:wrap;overflow:visible}
 #orderMode{overflow:auto;overscroll-behavior:contain;padding-bottom:4px}#orderMode .section-title{margin:6px 0 0}#orderMode .list{margin:0}#orderMode .hint{font-size:12px}
 #memoMode textarea{flex:1;min-height:0;margin:0;resize:none;font-size:16px}#memoMode .memo-status{margin:0}button:disabled{opacity:.45}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
-@media(max-height:500px){.app{height:auto;min-height:100dvh}.wheel-wrap{flex:none;height:140px}.hero .eyebrow{display:none}}
+@media(max-height:500px){#rouletteMode{overflow:auto;overscroll-behavior:contain}.wheel-wrap{flex:none;height:140px}.hero .eyebrow{display:none}}
+
+/* Lock the page; only lists, panels and text fields may scroll. */
+html{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+.app{height:100%;min-height:0;overflow:hidden}
+.sheet{max-height:80dvh;overflow:hidden}
+.sheet-body,#orderMode,#memoText{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
