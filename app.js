@@ -356,3 +356,32 @@ document.querySelectorAll("[data-close-dialog]").forEach(button => {
   button.addEventListener("click", () => button.closest("dialog").close());
 });
 window.addEventListener("resize", renderWheel);
+
+// Keep the page stationary, including elastic scrolling on mobile Safari.
+let lastTouchY = 0;
+document.addEventListener("touchstart", event => {
+  if(event.touches.length === 1) lastTouchY = event.touches[0].clientY;
+}, {passive:true});
+document.addEventListener("touchmove", event => {
+  if(event.touches.length !== 1){
+    if(event.cancelable) event.preventDefault();
+    return;
+  }
+  const y = event.touches[0].clientY;
+  const delta = y - lastTouchY;
+  lastTouchY = y;
+  let node = event.target instanceof Element ? event.target : null;
+  while(node && node !== document.body){
+    const overflow = getComputedStyle(node).overflowY;
+    if(/^(auto|scroll)$/.test(overflow) && node.scrollHeight > node.clientHeight){
+      const canScroll = (delta > 0 && node.scrollTop > 0) ||
+        (delta < 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 1);
+      if(canScroll) return;
+    }
+    node = node.parentElement;
+  }
+  if(event.cancelable) event.preventDefault();
+}, {passive:false});
+["gesturestart", "gesturechange"].forEach(type => {
+  document.addEventListener(type, event => event.preventDefault(), {passive:false});
+});
